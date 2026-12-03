@@ -187,6 +187,33 @@ test('standalone pages: own head tags, no guides crumb, in the sitemap', () => {
   }
 });
 
+// Linked only from the one-time message in the Blokada 5 app, through
+// go.blokada.org/v5-cloud. Every buyer it sends to the dashboard counts as v5.
+test('the v5 cloud page: hidden from search, every link counts as v5', () => {
+  const html = read('blokada-5/cloud/index.html');
+  assert.ok(html.includes('<meta name="robots" content="noindex">'));
+  assert.ok(!read('sitemap.xml').includes('/blokada-5/cloud/'), 'in the sitemap');
+  assert.equal(attr(html, /<link rel="canonical" href="([^"]+)"/), `${site.origin}/blokada-5/cloud/`);
+  const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  const dashboard = hrefs.filter(h => h.startsWith(site.dashboard));
+  assert.ok(dashboard.includes(`${site.dashboard}/activate?tier=cloud&amp;src=v5`), 'no checkout link');
+  for (const href of dashboard) assert.match(href, /[?;]src=v5$/, href);
+  for (const href of hrefs.filter(h => h.startsWith('https://go.blokada.org/'))) {
+    if (!/\/(terms|privacy)$/.test(href)) assert.match(href, /\?src=v5$/, href);
+  }
+  // A guide's dashboard links carry src=guides and would overwrite v5.
+  const guide = h => /\/guides\/(?!assets\/)/.test(h) || h.includes('src=guides');
+  assert.deepEqual(hrefs.filter(guide), [], 'links a guide');
+  assert.ok(html.includes('free, forever'));
+});
+
+test('pages without a campaign keep their guides links', () => {
+  const html = read('blokada-6/index.html');
+  assert.ok(html.includes('href="/guides/"'));
+  assert.ok(html.includes(`href="${site.dashboard}/activate?tier=cloud&amp;src=guides"`));
+  assert.ok(!html.includes('name="robots"'));
+});
+
 test('the download page leads with Blokada 6 and still offers the apk', () => {
   const html = read('download/index.html');
   const play = html.indexOf('href="https://go.blokada.org/play/v6?src=landing"');
