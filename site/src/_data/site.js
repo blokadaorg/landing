@@ -133,5 +133,5 @@ export default {
   // (cloud.blokada.org) and DoT on ASUS routers and systemd-resolved
   // (*.cloud.blokada.org). The dashboard keeps the same pair in
   // src/utils/cloudDns.js.
-  dnsIps: { doh: '34.117.212.222', dot: '193.180.80.10' },
+  dnsIps: { doh: '193.180.80.10', dot: '193.180.80.10' },
 };
